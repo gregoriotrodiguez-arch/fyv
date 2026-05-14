@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido - Gregorio T. Rodriguez</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .controls button {
+    padding: 8px 14px;
+    font-size: 12px;
+    border: 1px solid #999;
+    background: white;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    flex: 1;
+    min-width: 90px;
+    max-width: 180px;
+  }
+
+  .controls button:hover { background: #e8e8e8; }
+
+  /* La hoja ocupa todo el ancho disponible */
+  .hoja {
+    width: 100%;
+    background: white;
+    padding: 3vw;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+
+  .encabezado {
+    text-align: center;
+    margin-bottom: 2vw;
+  }
+
+  .encabezado h1 {
+    font-family: Arial, sans-serif;
+    font-size: 4vw;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 1vw;
+    margin-bottom: 1vw;
+  }
+
+  .meta {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    font-size: 2.8vw;
+    font-family: Arial, sans-serif;
+    margin-bottom: 1.5vw;
+    flex-wrap: wrap;
+  }
+
+  .meta label { font-weight: bold; }
+
+  .meta input {
+    border: none;
+    border-bottom: 1px solid #000;
+    width: 22vw;
+    font-size: 2.8vw;
+    font-family: Arial, sans-serif;
+    outline: none;
+  }
+
+  .tabla-pedido {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0 1.5vw;
+    width: 100%;
+  }
+
+  .columna-bloque { width: 100%; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 2.4vw;
+    font-family: Arial, sans-serif;
+    table-layout: fixed;
+  }
+
+  thead tr th {
+    background: #fff;
+    font-size: 2.2vw;
+    font-weight: bold;
+    text-align: left;
+    padding: 0.3vw 0.5vw;
+    border: 0.5px solid #333;
+    white-space: nowrap;
+    text-transform: uppercase;
+    overflow: hidden;
+  }
+
+  thead tr th.th-cant { width: 30%; text-align: center; }
+  thead tr th.th-art  { width: 70%; }
+
+  tbody tr td {
+    border: 0.5px solid #bbb;
+    padding: 0 0.5vw;
+    height: 5vw;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+
+  tbody tr td.td-cant {
+    text-align: center;
+    width: 30%;
+  }
+
+  tbody tr td.td-art {
+    width: 70%;
+    font-size: 2.4vw;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  tbody tr:nth-child(even) td { background: #f7f7f7; }
+
+  input.cant-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 2.4vw;
+    font-family: Arial, sans-serif;
+    outline: none;
+    padding: 0;
+    height: 100%;
+  }
+
+  input.cant-input:focus { background: #fffde7; }
+
+  .pie {
+    margin-top: 2vw;
+    font-size: 2.2vw;
+    font-family: Arial, sans-serif;
+    text-align: right;
+    color: #888;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .controls { display: none; }
+    .hoja {
+      box-shadow: none;
+      padding: 6mm 7mm;
+      width: 210mm;
+    }
+    .encabezado h1 { font-size: 14pt; }
+    .meta { font-size: 8pt; }
+    .meta input { font-size: 8pt; width: 80px; }
+    table { font-size: 6.5pt; }
+    thead tr th { font-size: 6pt; padding: 1px 2px; }
+    tbody tr td { height: 11px; padding: 0 2px; }
+    td.td-art { font-size: 6.5pt; }
+    input.cant-input { font-size: 6.5pt; }
+    .pie { font-size: 7pt; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+  <button onclick="limpiar()">🗑️ Limpiar cantidades</button>
+  <button onclick="copiarResumen()">📋 Copiar resumen</button>
+</div>
+
+<div class="hoja">
+  <div class="encabezado">
+    <h1>Gregorio T. Rodriguez</h1>
+    <div class="meta">
+      <span><label>Fecha:</label> <input type="text" placeholder="__/__/____" id="fecha"></span>
+      <span><label>Encargado:</label> <input type="text" placeholder="" id="encargado" style="width:120px"></span>
+    </div>
+  </div>
+
+  <div class="tabla-pedido">
+
+    <!-- COLUMNA 1 -->
+    <div class="columna-bloque">
+      <table>
+        <thead><tr>
+          <th class="th-cant">CANTIDAD</th>
+          <th class="th-art">ARTÍCULO</th>
+        </tr></thead>
+        <tbody id="col1"></tbody>
+      </table>
+    </div>
+
+    <!-- COLUMNA 2 -->
+    <div class="columna-bloque">
+      <table>
+        <thead><tr>
+          <th class="th-cant">CANTIDAD</th>
+          <th class="th-art">ARTÍCULO</th>
+        </tr></thead>
+        <tbody id="col2"></tbody>
+      </table>
+    </div>
+
+    <!-- COLUMNA 3 -->
+    <div class="columna-bloque">
+      <table>
+        <thead><tr>
+          <th class="th-cant">CANTIDAD</th>
+          <th class="th-art">ARTÍCULO</th>
+        </tr></thead>
+        <tbody id="col3"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="pie">Nota de Pedido — Frutas y Verduras</div>
+</div>
+
+<script>
+const col1Items = [
+  "ACELGA","ACELGA AT. ZONA","ACELGA FARDO","ALCAUCIL","AJI DULCE","AJI PICANTE",
+  "AJO PUERRO","AJOS","ALBAHACA ATADO","ALBAHACA CAJON","ARANDANOS","ANANA",
+  "APIO BLANCO","APIO VERDE","ARVEJAS","BANANAS","BATATAS","BERENJENAS",
+  "BERGAMOTA","BERRO","BROCOLI","BROTE DE SOJA","CALABACITA","CARBON LEÑA",
+  "CEBOLLA","CEBOLLA BLANCA","CEBOLLA MORADA","CEBOLLIN","CEBOLLIN AT. ZONA",
+  "CEREZAS","CIBULLETTE","CILANTRO","CILANTRO ZONA","CIRUELA","CIRUELA BLANCA",
+  "CIRUELA NEGRA","CIRUELA ROJA","COCO CASTAÑO","COLIFLOR","CHAMPIGNON",
+  "CHAUCHA CHATA","CHAUCHAS REDOND","CHOCLO BJA","CHOCLOS","DAMASCOS","JENGIBRE"
+];
+
+const col2Items = [
+  "DURAZNOS","DURAZNOS","DURAZNOS","ECHALOTE","ENVIDIA","ESCAROLA ZONA",
+  "ESCAROLAS","ESPARRAGOS","ESPINACA ZONA","ESPINACAS","FRUTILLAS X BJA.",
+  "FRUTILLA X KILO","GRANADA","HABAS","HINOJOS","HUEVO BCO","HUEVO MARRON EST",
+  "HUEVO MARRON MAP","KINOTO","KIWI","KIWI","LECHUGA AT ZONA","LECHUGA CRESPA",
+  "LECHUGA MANTECA","LECHUGA MORADA","LECHUGA REPOLLAD","LIMA","LIMONES",
+  "MANDARINAS","MANDARINAS","MANDIOCA","MANGO","MANZANA DELICIOSA",
+  "MANZANA GOLDEN","MANZANA ROMEL","MANZANA SMITH","MELON AMARILLO",
+  "MELON BLANCO","MEMBRILLO","MORRON ROJO","MORRON VERDE","NABO",
+  "NARANJA OMBLIGO","NARANJAS","NARANJA BOLSITA","NUECES","MENTA"
+];
+
+const col3Items = [
+  "PALTAS","PAPA BOLSA","PAPA KILO","PAPA X 10 KILOS","PAPAS","PELONES",
+  "PEPINO DULCE","PEPINOS","PERA ASIATICA","PERAS","PEREJIL","PEREJIL AT.ZONA",
+  "POMELO BLANCO","POMELO ROJO","POMELO ROSADO","RABANITO","RABANITO AT.ZONA",
+  "RADICHETA","RADICHETA AT.ZONA","REMOLACHA BOLSA","REMOLACHA FARDO",
+  "REPOLLO BLANCO","REPOLLO COLORAD","REPOLLO BRUSELA","RUCULA","SANDIA",
+  "TOMATE CHERRY","TOMATE L.VIDA","TOMATE PERITA","TOMATE REDONDO",
+  "UVA MOSCATEL","UVAS BLANCAS","UVAS NEGRAS","UVAS ROSAS","ZANAHORIAS",
+  "ZANAHORIA FRACC","ZANAHORIA FRACC","ZAPALLITO ITALIAN","ZAPALLITO VERDE",
+  "ZAPALLO INGLES","ZAPALLO"
+];
+
+function buildCol(tbodyId, items) {
+  const tbody = document.getElementById(tbodyId);
+  items.forEach((art, i) => {
+    const tr = document.createElement('tr');
+    const tdC = document.createElement('td');
+    tdC.className = 'td-cant';
+    const inp = document.createElement('input');
+    inp.className = 'cant-input';
+    inp.type = 'text';
+    inp.dataset.art = art;
+    tdC.appendChild(inp);
+    const tdA = document.createElement('td');
+    tdA.className = 'td-art';
+    tdA.textContent = art;
+    tr.appendChild(tdC);
+    tr.appendChild(tdA);
+    tbody.appendChild(tr);
+  });
+}
+
+buildCol('col1', col1Items);
+buildCol('col2', col2Items);
+buildCol('col3', col3Items);
+
+function limpiar() {
+  document.querySelectorAll('.cant-input').forEach(i => i.value = '');
+}
+
+function copiarResumen() {
+  const inputs = document.querySelectorAll('.cant-input');
+  let lineas = ['PEDIDO — GREGORIO T. RODRIGUEZ'];
+  const fecha = document.getElementById('fecha').value;
+  const enc = document.getElementById('encargado').value;
+  if (fecha) lineas.push('Fecha: ' + fecha);
+  if (enc) lineas.push('Encargado: ' + enc);
+  lineas.push('');
+  inputs.forEach(inp => {
+    if (inp.value.trim()) {
+      lineas.push(inp.value.trim() + '  —  ' + inp.dataset.art);
+    }
+  });
+  if (lineas.length === 3) { alert('No hay cantidades cargadas.'); return; }
+  navigator.clipboard.writeText(lineas.join('\n')).then(() => alert('Resumen copiado al portapapeles.'));
+}
+</script>
+
+</body>
+</html>
